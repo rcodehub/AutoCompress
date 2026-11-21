@@ -393,7 +393,7 @@ dialog::backdrop { background: rgba(0,0,0,.5); }
         <div class="field"><label for="dir_mode">Folder mode</label><input type="text" class="mode" id="dir_mode" maxlength="4"><div class="hint">777 = everybody read/write/open</div></div>
       </div>
       <div class="check"><input type="checkbox" id="chown_enabled"><div><label for="chown_enabled">Also set the owner</label>
-        <div class="hint">Unraid's usual owner is nobody:users = 99:100.</div></div></div>
+        <div class="hint">Unraid's usual owner is nobody:users = 99:100. Recommended: without it, the archives belong to root, and apps running as 99:100 (Syncthing, *arr apps...) can read and write them but can't change their permissions or dates, which they report as permission errors.</div></div></div>
       <div class="two">
         <div class="field"><label for="uid">User ID</label><input type="number" class="num" id="uid" min="0"></div>
         <div class="field"><label for="gid">Group ID</label><input type="number" class="num" id="gid" min="0"></div>

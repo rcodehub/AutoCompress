@@ -741,10 +741,51 @@ def test_settings():
     shutil.rmtree(d)
 
 
+def test_perms_before_visible():
+    """The work folder must not be root-only, and archives / .sfv files must have the configured mode before
+    they appear (rar runs as root with umask 022 and creates 644 files; mkdtemp makes the work folder 700)."""
+    old = os.umask(0o022)
+    try:
+        work, eng = fresh()
+        src = os.path.join(work, "src")
+        make_folders(src)
+        rec = os.path.join(work, "workmode.txt")
+        eng.tools["rar"] = fake_rar(work, f'stat -c %a "$(dirname "${{@: -2:1}}")" >> "{rec}"')
+        run(eng, base_cfg(sources=[src], checksum_mode="sfv", source_action="keep",
+                          set_perms=True, file_mode="666", dir_mode="777"))
+        modes = set(open(rec).read().split()) if os.path.exists(rec) else set()
+        check("perms: work folder is not root-only while rar runs", modes == {"777"}, modes)
+        got = {f: oct(stat.S_IMODE(os.stat(os.path.join(src, f)).st_mode)) for f in os.listdir(src)
+               if f.endswith((".rar", ".sfv"))}
+        check("perms: archives and .sfv files have the configured mode", got and set(got.values()) == {"0o666"}, got)
+        if os.geteuid() == 0:
+            owners = {(os.stat(os.path.join(src, f)).st_uid, os.stat(os.path.join(src, f)).st_gid) for f in got}
+            check("perms: owner 99:100 (default on)", owners == {(99, 100)}, owners)
+        shutil.rmtree(work)
+
+        # existing-archive pass: the .sfv it writes is created with the right mode, no temp file left
+        work, eng = fresh()
+        src = os.path.join(work, "src")
+        os.makedirs(src)
+        open(os.path.join(work, "x.txt"), "w").write("x" * 1000)
+        subprocess.run([RAR, "a", "-ep", "-idq", os.path.join(src, "Other.rar"), os.path.join(work, "x.txt")], check=True)
+        run(eng, base_cfg(sources=[src], checksum_mode="sfv", checksum_existing=True, source_action="keep",
+                          set_perms=True, file_mode="666", dir_mode="777"))
+        sfv = os.path.join(src, "Other.sfv")
+        check("perms: existing-archive .sfv has the configured mode, no temp file left",
+              os.path.isfile(sfv) and stat.S_IMODE(os.stat(sfv).st_mode) == 0o666
+              and not [f for f in os.listdir(src) if f.startswith(".autocompress-")], os.listdir(src))
+        shutil.rmtree(work)
+    finally:
+        os.umask(old)
+
+
+
 for t in (test_basic_filename_crc, test_sfv_and_none, test_move_output_mirror, test_dry_run_age_and_skips,
           test_volumes_password_excludes, test_safety_nets, test_existing_archives_and_verify, test_parallel,
           test_future_dates, test_cancel_one_job, test_oneoff_auto, test_oneoff, test_recycle, test_failed_state,
-          test_exclusions_and_dry_run, test_retry_alone, test_cancel_race, test_recycle_host_and_partial_delete, test_settings):
+          test_exclusions_and_dry_run, test_retry_alone, test_cancel_race, test_recycle_host_and_partial_delete, test_settings,
+          test_perms_before_visible):
     print(f"--- {t.__name__}")
     try:
         t()
