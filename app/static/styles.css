@@ -729,7 +729,20 @@ html:is([data-style="console"], [data-style="cockpit"])[data-mode] form button {
 html[data-style="console"][data-mode] form button { border-color: var(--ink); }
 html[data-style="console"][data-mode] form button:hover { background: var(--ink); color: var(--bg); }
 
-/* ================================================================ AutoCompress only (everything above is shared verbatim) */
+/* ---- every path / file name keeps its case (it matters on Linux): no uppercase, no letter-spacing, in all three styles */
+html:is([data-style="console"], [data-style="cockpit"], [data-style="editorial"]) :is(.path, td.path, .hostpaths, .hostpaths *, .mrow, .mrow :not(button), .mounts, .mounts *, .log > div, .fail .path, .fail .err,
+  #dlgList, #dlgList *, #dlgMounts, #dlgMounts *, #dlgPath, .dlg-m, .dlg-m *, .dlg-b .path, .dir, .nm, .fo, .en, .meta) { text-transform: none; letter-spacing: normal; }
+
+/* ---- phones: the tabs are one row that scrolls sideways inside itself (Cockpit's bottom bar is separate) */
+@media (max-width: 700px) {
+  html:is([data-style="console"], [data-style="editorial"]) nav { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; max-width: 100%; }
+  html:is([data-style="console"], [data-style="editorial"]) nav::-webkit-scrollbar { display: none; }
+  html:is([data-style="console"], [data-style="editorial"]) nav button { flex: none; scroll-snap-align: start; white-space: nowrap; }
+}
+
+/* ================================================================ END OF SHARED PART - keep identical in AutoExtract, AutoCompress and AutoDate */
+
+/* ================================================================ AUTOCOMPRESS-SPECIFIC */
 /* Threads have two more cells than AutoExtract's: .step ("Compressing 45%" + .pctbar) and the per-job lane/bar */
 html:is([data-style="console"], [data-style="cockpit"], [data-style="editorial"]) .step { text-align: right; }
 html:is([data-style="console"], [data-style="cockpit"], [data-style="editorial"]) .infoline { overflow-wrap: anywhere; }
