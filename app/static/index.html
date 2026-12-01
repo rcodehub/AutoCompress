@@ -104,6 +104,7 @@ td.n { width: 70px; white-space: nowrap; } td.t { width: 80px; white-space: nowr
 .types .track { height: 14px; }
 .types .fill { height: 14px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
 .types .n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .types { grid-template-columns: max-content 1fr; } .types .n { grid-column: 1 / -1; margin: -4px 0 4px; overflow-wrap: anywhere; } }   /* the long figures wrap under the bar, not sideways */
 .rec { display: grid; grid-template-columns: max-content max-content 1fr; gap: 6px 14px; font-size: 14px; }
 .rec .path { overflow-wrap: anywhere; }
 .loghead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
