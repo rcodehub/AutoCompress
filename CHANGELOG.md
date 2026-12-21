@@ -2,6 +2,9 @@
 
 Newest first. The latest entries are copied into the Unraid template (shown in Community Applications) each time an image is published.
 
+### 2026-12-21
+- Security: the image is now built on Python 3.15 (was 3.12) with the latest Debian security updates and the newest Flask/Waitress. pip is removed from the finished image (nothing installs packages at runtime), which clears the pip vulnerabilities that scanners reported.
+
 ### 2026-11-30
 - **Three new looks** in the Appearance panel (new **Style** chooser at the top): **Console** (industrial control panel: hard borders, block type, segmented progress bars, numbered tabs, terminal log), **Cockpit** (side rail, radial progress gauge, LED status, each thread as a lane that fills as the folder is compressed, readout counters; a bottom tab bar on phones) and **Editorial** (the morning paper: serif masthead with the date, columns instead of cards, print tables, log as a column of dispatches). The colour theme still sets the accent colour, light/dark/auto works in all of them, and **Classic** is unchanged and stays the default. Corners, spacing, font and shadows are set by the style and are greyed out while one of the new looks is on. The sign-in page now follows the saved look on a first visit too (it reads the look from the new open `GET /api/ui/look`, which holds only cosmetic fields).
 - **Fix (all looks):** the archive-level figures on the Stats tab wrap under their bar, so the page no longer scrolls sideways on a phone. Long paths and error messages in **Failed folders** wrap too.

@@ -1,15 +1,21 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # rar: the official RARLAB command-line compressor (Debian non-free). It creates the .rar archives.
 RUN sed -i 's/^Components: main$/Components: main non-free/' /etc/apt/sources.list.d/debian.sources \
  && apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends rar tzdata \
  && rm -rf /var/lib/apt/lists/* \
  && command -v rar && rar | head -2
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install the app's packages, then remove pip itself (and the copy bundled with ensurepip):
+# nothing installs packages at runtime, and a pip left in the image only adds scanner findings.
+RUN pip install --no-cache-dir -r requirements.txt \
+ && pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3*/ensurepip /root/.cache \
+ && python3 --version && ! python3 -m pip --version 2>/dev/null
 
 COPY app/ /app/
 
