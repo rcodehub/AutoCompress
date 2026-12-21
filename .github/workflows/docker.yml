@@ -55,7 +55,7 @@ jobs:
             type=raw,value=build-${{ github.run_number }}
       - id: build
         run: echo "date=$(date -u +%Y-%m-%dT%H:%MZ)" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
