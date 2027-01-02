@@ -102,6 +102,16 @@ def _clean_user(name):
     return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", "?", name or "")[:40]
 
 
+def session_mark():
+    """What a signed-in browser carries. It depends on the user name and password, so changing either signs
+    everyone out (the key in /data/secret.key stays the same across restarts, so a plain "yes" didn't)."""
+    return hmac.new(app.secret_key.encode(), f"{UI_USER.lower()}\0{UI_PASS}".encode(), "sha256").hexdigest()
+
+
+def signed_in():
+    return hmac.compare_digest(str(session.get("ok") or ""), session_mark())
+
+
 def creds_ok(user, password):
     return (hmac.compare_digest((user or "").strip().lower().encode(), UI_USER.lower().encode())
             and hmac.compare_digest((password or "").encode(), UI_PASS.encode()))
@@ -128,7 +138,7 @@ def client_ip():
 def require_login():
     if not AUTH_ON or request.path in ("/health", "/login", "/static/theme.js", "/static/styles.css", "/api/ui/look"):
         return None
-    if session.get("ok"):
+    if signed_in():
         return None
     a = request.authorization                     # scripts may still send HTTP basic auth
     if a:
@@ -157,12 +167,12 @@ def login():
         if creds_ok(request.form.get("username"), request.form.get("password")):
             session.clear()
             session.permanent = True
-            session["ok"] = True
+            session["ok"] = session_mark()
             return redirect("/")
         _note_fail(ip)
         print(f"[auth] failed login for user '{_clean_user(request.form.get('username'))}' from {ip}", flush=True)
         return redirect("/login?e=bad")
-    if session.get("ok"):
+    if signed_in():
         return redirect("/")
     return send_from_directory(app.static_folder, "login.html")
 
@@ -175,6 +185,10 @@ def logout():
 
 @app.after_request
 def no_cache(resp):
+    # other websites can't show the pages in a frame (where they could trick someone into pressing a button)
+    resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "same-origin"
     if request.path.startswith("/api/") or request.path in ("/", "/login"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
